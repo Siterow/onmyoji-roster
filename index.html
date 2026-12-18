@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="截至 2026 年 12 月 18 日的阴阳师正式服式神图鉴，按 UR、SP、SSR、SR、R、N 分类，包含式神名称、稀有度与技能效果。"
+    />
+    <title>阴阳师正式服式神图鉴 · 2026.12.18</title>
+    <link rel="stylesheet" href="styles.css?v=20261218-11" />
+  </head>
+  <body id="top">
+    <div class="page-wash" aria-hidden="true"></div>
+
+    <header class="hero">
+      <div class="hero__mist hero__mist--one" aria-hidden="true"></div>
+      <div class="hero__mist hero__mist--two" aria-hidden="true"></div>
+      <span class="hero__kanji" aria-hidden="true">式</span>
+
+      <div class="hero__inner">
+        <div class="hero__eyebrow">
+          <span class="seal" aria-hidden="true">录</span>
+          <span>ONMYOJI ARCHIVE</span>
+          <i></i>
+          <time id="heroCutoff">2026.12.18</time>
+        </div>
+
+        <h1>
+          <span>阴阳师</span>
+          正式服式神图鉴
+        </h1>
+
+        <p class="hero__lead">
+          一页收录当前正式服可玩式神，按稀有度编排。每张签卡可展开查看完整技能说明、升级效果与机制释义。
+        </p>
+
+        <div class="hero__stats" aria-label="数据概览">
+          <div class="hero-stat">
+            <strong id="statTotal">--</strong>
+            <span>位式神</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="statSkills">--</strong>
+            <span>条技能</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="statNew">--</strong>
+            <span>位 2026 年上线</span>
+          </div>
+          <div class="hero-stat hero-stat--date">
+            <strong>12.18</strong>
+            <span>统计截止日</span>
+          </div>
+        </div>
+
+        <div class="hero__actions">
+          <a class="button button--primary" href="#viewTabs">
+            开始翻阅
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button class="button button--ghost" id="openMethodButton" type="button">
+            查看数据口径与来源
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="method-panel shell" id="method" aria-labelledby="methodTitle">
+        <div class="method-panel__intro">
+          <p class="kicker">统计口径</p>
+          <h2 id="methodTitle">只统计正式服已经实装的式神</h2>
+          <p id="methodSummary"></p>
+        </div>
+
+        <div class="rarity-summary" id="raritySummary" aria-label="各稀有度数量"></div>
+
+        <details class="method-details" id="methodDetails">
+          <summary>
+            <span>排除项、口径说明与数据来源</span>
+            <span class="summary-mark" aria-hidden="true">＋</span>
+          </summary>
+          <div class="method-details__body">
+            <div>
+              <h3>未计入本次名单</h3>
+              <ul class="excluded-list" id="excludedList"></ul>
+            </div>
+            <div>
+              <h3>口径说明</h3>
+              <ul class="notes-list" id="notesList"></ul>
+              <div class="source-links" id="sourceLinks"></div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <nav class="view-tabs shell" id="viewTabs" aria-label="内容页签">
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="roster"
+          aria-selected="true"
+        >
+          <span>录</span>
+          式神图鉴
+        </button>
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="teams"
+          aria-selected="false"
+        >
+          <span>阵</span>
+          热门阵容
+        </button>
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="matchups"
+          aria-selected="false"
+        >
+          <span>抗</span>
+          阵容对抗
+        </button>
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="picks"
+          aria-selected="false"
+        >
+          <span>选</span>
+          自选阵容
+        </button>
+      </nav>
+
+      <section
+        class="roster shell view-panel"
+        id="roster"
+        data-view-panel="roster"
+        aria-labelledby="rosterTitle"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="kicker">式神索引</p>
+            <h2 id="rosterTitle">按稀有度翻阅</h2>
+          </div>
+          <p class="section-heading__result" id="resultSummary" aria-live="polite"></p>
+        </div>
+
+        <div class="matchup-note" id="matchupNote">
+          <div class="matchup-note__mark" aria-hidden="true">克</div>
+          <div class="matchup-note__text">
+            <strong>斗技克制信号</strong>
+            <p id="matchupSummary"></p>
+          </div>
+          <a id="matchupSourceLink" href="#" target="_blank" rel="noreferrer">
+            数据来源 ↗
+          </a>
+        </div>
+
+        <div class="toolbar" aria-label="筛选与排序">
+          <div class="rarity-tabs" id="rarityTabs" role="tablist" aria-label="稀有度筛选"></div>
+
+          <div class="toolbar__row">
+            <label class="search-box" for="searchInput">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4.5 4.5"></path>
+              </svg>
+              <input
+                id="searchInput"
+                type="search"
+                inputmode="search"
+                autocomplete="off"
+                placeholder="搜索式神名、技能名或技能效果…"
+              />
+              <kbd>/</kbd>
+              <button
+                class="search-clear"
+                id="clearSearch"
+                type="button"
+                aria-label="清除搜索"
+                hidden
+              >
+                ×
+              </button>
+            </label>
+
+            <label class="sort-box" for="sortSelect">
+              <span>排序</span>
+              <select id="sortSelect">
+                <option value="latest">最新收录</option>
+                <option value="name">名称顺序</option>
+                <option value="year-desc">上线年份</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="rarity-groups" id="rosterGroups"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <span aria-hidden="true">空</span>
+          <h3>没有找到匹配的式神</h3>
+          <p>可以尝试缩短关键词，或切换到“全部”稀有度。</p>
+          <button class="button button--ink" id="resetFiltersButton" type="button">
+            重置筛选
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="team-view shell view-panel"
+        id="teamsView"
+        data-view-panel="teams"
+        aria-labelledby="teamsTitle"
+        hidden
+      >
+        <div class="section-heading">
+          <div>
+            <p class="kicker">当前环境</p>
+            <h2 id="teamsTitle">热门斗技阵容</h2>
+          </div>
+          <p class="section-heading__result" id="teamResultSummary"></p>
+        </div>
+
+        <div class="team-method" id="teamMethod"></div>
+        <div class="team-grid" id="popularTeamGrid"></div>
+      </section>
+
+      <section
+        class="matchup-view shell view-panel"
+        id="matchupsView"
+        data-view-panel="matchups"
+        aria-labelledby="matchupsTitle"
+        hidden
+      >
+        <div class="section-heading">
+          <div>
+            <p class="kicker">阵容对抗</p>
+            <h2 id="matchupsTitle">看谁更能打</h2>
+          </div>
+          <p class="section-heading__result" id="matchupResultSummary"></p>
+        </div>
+
+        <div class="matchup-picker">
+          <div class="team-select-field">
+            <label for="matchupTeamSearch">搜索并选择热门阵容</label>
+            <div class="team-select-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4.5 4.5"></path>
+              </svg>
+              <input
+                id="matchupTeamSearch"
+                type="search"
+                autocomplete="off"
+                placeholder="输入式神名或编号，如：平将门 阎魔"
+              />
+            </div>
+            <select id="matchupTargetSelect" aria-label="匹配后的热门阵容"></select>
+            <small id="matchupSearchCount" aria-live="polite"></small>
+          </div>
+          <div id="matchupTargetSummary"></div>
+        </div>
+
+        <div class="counter-team-columns">
+          <section class="counter-team-section" aria-labelledby="counterTeamsTitle">
+            <div class="counter-team-section__head">
+              <div>
+                <p class="kicker">针对该阵容</p>
+                <h3 id="counterTeamsTitle">能反制它的阵容</h3>
+              </div>
+              <span id="counterTeamCount"></span>
+            </div>
+            <div class="counter-team-grid" id="counterTeamGrid"></div>
+          </section>
+
+          <section class="counter-team-section" aria-labelledby="beatenTeamsTitle">
+            <div class="counter-team-section__head">
+              <div>
+                <p class="kicker">优势对局</p>
+                <h3 id="beatenTeamsTitle">它压制的阵容</h3>
+              </div>
+              <span id="beatenTeamCount"></span>
+            </div>
+            <div class="counter-team-grid" id="beatenTeamGrid"></div>
+          </section>
+        </div>
+
+        <section class="direct-matchup" aria-labelledby="directMatchupTitle">
+          <div class="direct-matchup__head">
+            <div>
+              <p class="kicker">任选两套</p>
+              <h3 id="directMatchupTitle">直接交手查询</h3>
+            </div>
+            <p>只统计两套阵容明确分处对阵双方的战报。</p>
+          </div>
+          <div class="direct-matchup__form">
+            <div class="team-select-field">
+              <span>阵容 A</span>
+              <input
+                id="compareTeamASearch"
+                class="direct-team-search"
+                type="search"
+                autocomplete="off"
+                placeholder="搜索式神或编号"
+              />
+              <select id="compareTeamASelect"></select>
+            </div>
+            <span class="versus-mark" aria-hidden="true">VS</span>
+            <div class="team-select-field">
+              <span>阵容 B</span>
+              <input
+                id="compareTeamBSearch"
+                class="direct-team-search"
+                type="search"
+                autocomplete="off"
+                placeholder="搜索式神或编号"
+              />
+              <select id="compareTeamBSelect"></select>
+            </div>
+          </div>
+          <div class="direct-matchup__result" id="directMatchupResult" aria-live="polite"></div>
+        </section>
+
+      </section>
+
+      <section
+        class="picks-view shell view-panel"
+        id="picksView"
+        data-view-panel="picks"
+        aria-labelledby="customLineupTitle"
+        hidden
+      >
+        <div class="section-heading">
+          <div>
+            <p class="kicker">自选五人</p>
+            <h2 id="customLineupTitle">我这套阵容实际对上了谁</h2>
+          </div>
+          <p class="section-heading__result" id="customLineupCoverage"></p>
+        </div>
+
+        <section class="custom-lineup" aria-label="自选五人阵容查询">
+          <div class="custom-lineup__builder">
+            <div class="custom-picks" id="customPicks"></div>
+            <div class="custom-lineup__actions">
+              <button
+                class="button button--primary"
+                id="runCustomLineupButton"
+                type="button"
+              >
+                查询实际对手
+              </button>
+              <button
+                class="button button--ghost"
+                id="clearCustomLineupButton"
+                type="button"
+              >
+                清空
+              </button>
+              <span id="customLineupHint" aria-live="polite">
+                点击任意一位，再按名称选择式神
+              </span>
+            </div>
+          </div>
+
+          <div class="custom-lineup__result" id="customLineupResult" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="disclaimer shell" aria-label="使用说明">
+        <div class="disclaimer__mark" aria-hidden="true">注</div>
+        <div>
+          <h2>关于技能说明</h2>
+          <p>
+            网页以公开资料整理展示，方便横向检索；技能会随版本调整，实际效果与数值请以游戏内正式服说明为准。
+            点击任意式神卡可查看完整技能描述、等级效果与机制释义。
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer__inner">
+        <span>阴阳师正式服式神图鉴</span>
+        <span>统计截止：2026 年 12 月 18 日</span>
+        <a href="#top" id="backToTop">回到顶部 ↑</a>
+      </div>
+    </footer>
+
+    <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailTitle">
+      <div class="detail-dialog__surface">
+        <button
+          class="detail-close"
+          id="detailCloseButton"
+          type="button"
+          aria-label="关闭式神详情"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+        <div id="detailContent"></div>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript-message">
+        此页面需要启用 JavaScript 才能加载式神名单和技能详情。
+      </div>
+    </noscript>
+
+    <script src="data/counter-data.js?v=20261218-11"></script>
+    <script src="data/team-data.js?v=20261218-11"></script>
+    <script src="data/custom-lineup-data.js?v=20261218-11"></script>
+    <script src="data/roster-data.js?v=20261218-11"></script>
+    <script src="app.js?v=20261218-11"></script>
+  </body>
+</html>
