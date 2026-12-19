@@ -2368,6 +2368,254 @@ summary:focus-visible {
   font-size: 12px;
 }
 
+.mine-form {
+  padding: 24px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(249, 244, 233, 0.88)),
+    var(--paper-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.mine-form__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.mine-lineup-column {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.mine-lineup-column:first-child {
+  border-top: 3px solid var(--vermilion);
+}
+
+.mine-lineup-column:last-child {
+  border-top: 3px solid #477966;
+}
+
+.mine-lineup-column legend {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 0 8px;
+}
+
+.mine-lineup-column legend span {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.mine-lineup-column legend small {
+  color: var(--ink-faint);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.mine-picks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mine-pick-slot {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.mine-pick-slot label {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mine-pick-search,
+.mine-pick-slot select {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+}
+
+.mine-pick-search {
+  padding: 0 7px;
+}
+
+.mine-pick-search::placeholder {
+  color: var(--ink-faint);
+}
+
+.mine-pick-slot select {
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.mine-pick-slot select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.mine-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.mine-form__actions .button {
+  min-height: 43px;
+  padding-inline: 19px;
+  font-size: 12px;
+}
+
+#mineFormHint {
+  margin-left: 3px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.mine-records {
+  margin-top: 26px;
+}
+
+.mine-records__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 13px;
+}
+
+.mine-records__head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.mine-records__head > span {
+  color: var(--ink-faint);
+  font-size: 11px;
+}
+
+.mine-record-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mine-records-empty {
+  padding: 34px 20px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, 0.38);
+  text-align: center;
+}
+
+.mine-records-empty strong {
+  font-family: var(--serif);
+  font-size: 18px;
+}
+
+.mine-records-empty p {
+  margin: 5px 0 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.mine-record-row {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-sm);
+}
+
+.mine-record-row > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(28, 33, 30, 0.035);
+}
+
+.record-index {
+  display: inline-grid;
+  min-width: 40px;
+  height: 25px;
+  place-items: center;
+  color: #fffaf0;
+  background: var(--ink);
+  font-family: "Avenir Next Condensed", var(--sans);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.mine-record-row time {
+  color: var(--ink-faint);
+  font-size: 10px;
+}
+
+.mine-record-delete {
+  min-height: 27px;
+  margin-left: auto;
+  padding: 0 9px;
+  border: 1px solid rgba(170, 68, 51, 0.26);
+  color: var(--vermilion-dark);
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mine-record-delete:hover {
+  color: #fff;
+  background: var(--vermilion-dark);
+}
+
+.mine-record-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px;
+}
+
+.mine-record-columns > section {
+  min-width: 0;
+  border-top: 2px solid var(--vermilion);
+}
+
+.mine-record-columns > section:last-child {
+  border-top-color: #477966;
+}
+
+.mine-record-columns h4 {
+  margin: 0;
+  padding: 8px 4px 0;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mine-record-row .team-lineup--compact {
+  padding: 7px 0 0;
+}
+
+.mine-record-row .team-member {
+  min-height: 57px;
+}
+
 .disclaimer {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
@@ -3249,6 +3497,43 @@ summary:focus-visible {
 
   .custom-opponent-row .team-member__name {
     font-size: 10px;
+  }
+
+  .mine-form {
+    padding: 16px;
+  }
+
+  .mine-form__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .mine-lineup-column {
+    padding: 15px;
+  }
+
+  .mine-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mine-pick-slot:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .mine-form__actions {
+    align-items: stretch;
+  }
+
+  .mine-form__actions .button {
+    flex: 1 1 130px;
+  }
+
+  #mineFormHint {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .mine-record-columns {
+    grid-template-columns: 1fr;
   }
 
   .section-heading {

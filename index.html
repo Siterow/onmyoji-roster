@@ -8,7 +8,7 @@
       content="截至 2026 年 12 月 18 日的阴阳师正式服式神图鉴，按 UR、SP、SSR、SR、R、N 分类，包含式神名称、稀有度与技能效果。"
     />
     <title>阴阳师正式服式神图鉴 · 2026.12.18</title>
-    <link rel="stylesheet" href="styles.css?v=20261218-11" />
+    <link rel="stylesheet" href="styles.css?v=20261218-12" />
   </head>
   <body id="top">
     <div class="page-wash" aria-hidden="true"></div>
@@ -131,6 +131,15 @@
         >
           <span>选</span>
           自选阵容
+        </button>
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="mine"
+          aria-selected="false"
+        >
+          <span>我</span>
+          我的阵容
         </button>
       </nav>
 
@@ -370,6 +379,75 @@
         </section>
       </section>
 
+      <section
+        class="mine-view shell view-panel"
+        id="mineView"
+        data-view-panel="mine"
+        aria-labelledby="mineTitle"
+        hidden
+      >
+        <div class="section-heading">
+          <div>
+            <p class="kicker">个人记录</p>
+            <h2 id="mineTitle">我的阵容</h2>
+          </div>
+          <p class="section-heading__result" id="mineSummary">
+            左右各选 5 位，按一行添加
+          </p>
+        </div>
+
+        <form class="mine-form" id="mineLineupForm">
+          <div class="mine-form__columns">
+            <fieldset class="mine-lineup-column">
+              <legend>
+                <span>对方阵容</span>
+                <small>第 1—5 位</small>
+              </legend>
+              <div class="mine-picks" id="mineOpponentPicks"></div>
+            </fieldset>
+
+            <fieldset class="mine-lineup-column">
+              <legend>
+                <span>我的阵容</span>
+                <small>第 1—5 位</small>
+              </legend>
+              <div class="mine-picks" id="mineMinePicks"></div>
+            </fieldset>
+          </div>
+
+          <div class="mine-form__actions">
+            <button
+              class="button button--primary"
+              id="addMineRowButton"
+              type="submit"
+            >
+              添加一行
+            </button>
+            <button
+              class="button button--ink"
+              id="clearMineFormButton"
+              type="button"
+            >
+              清空本行
+            </button>
+            <span id="mineFormHint" aria-live="polite">
+              请分别在左右两列选择 5 位不同式神
+            </span>
+          </div>
+        </form>
+
+        <section class="mine-records" aria-labelledby="mineRecordsTitle">
+          <div class="mine-records__head">
+            <div>
+              <p class="kicker">已添加数据</p>
+              <h3 id="mineRecordsTitle">阵容记录</h3>
+            </div>
+            <span id="mineRowCount">0 行</span>
+          </div>
+          <div class="mine-record-list" id="mineRows"></div>
+        </section>
+      </section>
+
       <section class="disclaimer shell" aria-label="使用说明">
         <div class="disclaimer__mark" aria-hidden="true">注</div>
         <div>
@@ -410,10 +488,10 @@
       </div>
     </noscript>
 
-    <script src="data/counter-data.js?v=20261218-11"></script>
-    <script src="data/team-data.js?v=20261218-11"></script>
-    <script src="data/custom-lineup-data.js?v=20261218-11"></script>
-    <script src="data/roster-data.js?v=20261218-11"></script>
-    <script src="app.js?v=20261218-11"></script>
+    <script src="data/counter-data.js?v=20261218-12"></script>
+    <script src="data/team-data.js?v=20261218-12"></script>
+    <script src="data/custom-lineup-data.js?v=20261218-12"></script>
+    <script src="data/roster-data.js?v=20261218-12"></script>
+    <script src="app.js?v=20261218-12"></script>
   </body>
 </html>

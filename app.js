@@ -37,6 +37,7 @@
     "效果抵抗",
   ];
   const PREVIEW_NUMBERS = ["壹", "贰", "叁", "肆"];
+  const MY_RECORDS_STORAGE_KEY = "yys-my-lineup-records-v1";
 
   const state = {
     rarity: "ALL",
@@ -49,6 +50,11 @@
     customPicks: ["", "", "", "", ""],
     customOpponentLimit: 12,
     customResult: null,
+    myFormPicks: {
+      opponent: ["", "", "", "", ""],
+      mine: ["", "", "", "", ""],
+    },
+    myRecords: [],
   };
 
   const characters = data.characters;
@@ -111,6 +117,13 @@
     runCustomLineupButton: document.querySelector("#runCustomLineupButton"),
     clearCustomLineupButton: document.querySelector("#clearCustomLineupButton"),
     customLineupResult: document.querySelector("#customLineupResult"),
+    mineLineupForm: document.querySelector("#mineLineupForm"),
+    mineOpponentPicks: document.querySelector("#mineOpponentPicks"),
+    mineMinePicks: document.querySelector("#mineMinePicks"),
+    clearMineFormButton: document.querySelector("#clearMineFormButton"),
+    mineFormHint: document.querySelector("#mineFormHint"),
+    mineRows: document.querySelector("#mineRows"),
+    mineRowCount: document.querySelector("#mineRowCount"),
     detailDialog: document.querySelector("#detailDialog"),
     detailContent: document.querySelector("#detailContent"),
     detailCloseButton: document.querySelector("#detailCloseButton"),
@@ -592,7 +605,9 @@
   }
 
   function setView(view, { scroll = true } = {}) {
-    if (!["roster", "teams", "matchups", "picks"].includes(view)) return;
+    if (!["roster", "teams", "matchups", "picks", "mine"].includes(view)) {
+      return;
+    }
     if (
       (!teamData && ["teams", "matchups"].includes(view)) ||
       (!customLineupData && view === "picks")
@@ -1315,6 +1330,229 @@
       `至少 ${customLineupData.meta.minTeamGames} 场`;
   }
 
+  function renderMinePickerColumns() {
+    const renderColumn = (side, container) => {
+      const prefix = side === "opponent" ? "对方" : "我方";
+      container.innerHTML = Array.from({ length: 5 }, (_, index) => `
+        <div
+          class="mine-pick-slot"
+          data-mine-side="${side}"
+          data-pick-index="${index}"
+        >
+          <label for="minePick-${side}-${index}">${prefix} ${index + 1}</label>
+          <input
+            class="mine-pick-search"
+            type="search"
+            autocomplete="off"
+            placeholder="搜索式神"
+            aria-label="${prefix}第 ${index + 1} 位搜索"
+          />
+          <select
+            id="minePick-${side}-${index}"
+            aria-label="${prefix}第 ${index + 1} 位式神"
+          ></select>
+        </div>
+      `).join("");
+    };
+    renderColumn("opponent", elements.mineOpponentPicks);
+    renderColumn("mine", elements.mineMinePicks);
+  }
+
+  function updateMineFormHint(message = "") {
+    if (message) {
+      elements.mineFormHint.textContent = message;
+      return;
+    }
+    const opponentCount = state.myFormPicks.opponent.filter(Boolean).length;
+    const mineCount = state.myFormPicks.mine.filter(Boolean).length;
+    elements.mineFormHint.textContent =
+      opponentCount === 5 && mineCount === 5
+        ? "左右两列均已选满，可以添加一行"
+        : `对方 ${opponentCount} / 5，我方 ${mineCount} / 5`;
+  }
+
+  function refreshMinePickers(autoTarget = null) {
+    ["opponent", "mine"].forEach((side) => {
+      const container =
+        side === "opponent"
+          ? elements.mineOpponentPicks
+          : elements.mineMinePicks;
+      const picks = state.myFormPicks[side];
+
+      container.querySelectorAll(".mine-pick-slot").forEach((slot) => {
+        const index = Number(slot.dataset.pickIndex);
+        const input = slot.querySelector(".mine-pick-search");
+        const select = slot.querySelector("select");
+        const matches = getMatchingCharactersForQuery(input.value);
+        const usedElsewhere = new Set(
+          picks.filter(
+            (characterId, pickIndex) =>
+              pickIndex !== index && characterId,
+          ),
+        );
+        const isAutoTarget =
+          autoTarget?.side === side && autoTarget?.index === index;
+        const exactMatch = isAutoTarget
+          ? matches.find(
+              (character) =>
+                normalizeSearchText(character.name) ===
+                  normalizeSearchText(input.value) &&
+                !usedElsewhere.has(character.id),
+            )
+          : null;
+        let selected = picks[index];
+
+        if (selected && usedElsewhere.has(selected)) {
+          selected = "";
+        }
+        if (exactMatch) {
+          selected = exactMatch.id;
+        } else if (
+          !selected ||
+          !matches.some((character) => character.id === selected)
+        ) {
+          selected = isAutoTarget
+            ? matches.find(
+                (character) => !usedElsewhere.has(character.id),
+              )?.id || ""
+            : "";
+        }
+        picks[index] = selected;
+
+        select.disabled = matches.length === 0;
+        select.innerHTML = matches.length
+          ? matches
+              .map(
+                (character) => `
+                  <option
+                    value="${escapeHtml(character.id)}"
+                    ${usedElsewhere.has(character.id) ? "disabled" : ""}
+                  >
+                    ${escapeHtml(character.name)}｜${escapeHtml(character.rarity)}
+                  </option>
+                `,
+              )
+              .join("")
+          : '<option value="">没有匹配的式神</option>';
+        if (matches.length) {
+          select.value = selected || "";
+        }
+      });
+    });
+    updateMineFormHint();
+  }
+
+  function clearMineLineupForm(message = "") {
+    state.myFormPicks = {
+      opponent: ["", "", "", "", ""],
+      mine: ["", "", "", "", ""],
+    };
+    [elements.mineOpponentPicks, elements.mineMinePicks].forEach(
+      (container) => {
+        container
+          .querySelectorAll(".mine-pick-search")
+          .forEach((input) => {
+            input.value = "";
+          });
+      },
+    );
+    refreshMinePickers();
+    updateMineFormHint(message);
+  }
+
+  function loadMineRecords() {
+    try {
+      const raw = JSON.parse(
+        window.localStorage.getItem(MY_RECORDS_STORAGE_KEY) || "[]",
+      );
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(
+        (record) =>
+          record &&
+          ["opponent", "mine"].every(
+            (key) =>
+              Array.isArray(record[key]) &&
+              record[key].length === 5 &&
+              record[key].every((name) => characterByName.has(name)),
+          ),
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMineRecords() {
+    try {
+      window.localStorage.setItem(
+        MY_RECORDS_STORAGE_KEY,
+        JSON.stringify(state.myRecords),
+      );
+    } catch {
+      // The form still works in memory if browser storage is unavailable.
+    }
+  }
+
+  function formatRecordTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("zh-CN", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  }
+
+  function renderMineRows() {
+    elements.mineRowCount.textContent = `${state.myRecords.length} 行`;
+    if (!state.myRecords.length) {
+      elements.mineRows.innerHTML = `
+        <div class="mine-records-empty">
+          <strong>还没有添加记录</strong>
+          <p>在左侧选择对方阵容，在右侧选择我方阵容，然后点击“添加一行”。</p>
+        </div>
+      `;
+      return;
+    }
+    elements.mineRows.innerHTML = state.myRecords
+      .map(
+        (record, index) => `
+          <article class="mine-record-row" data-record-id="${escapeHtml(record.id)}">
+            <header>
+              <span class="record-index">#${String(index + 1).padStart(2, "0")}</span>
+              <time>${escapeHtml(formatRecordTime(record.createdAt))}</time>
+              <button
+                type="button"
+                class="mine-record-delete"
+                data-action="delete-mine-row"
+              >
+                删除
+              </button>
+            </header>
+            <div class="mine-record-columns">
+              <section>
+                <h4>对方阵容</h4>
+                ${renderTeamLineup(record.opponent, { compact: true })}
+              </section>
+              <section>
+                <h4>我的阵容</h4>
+                ${renderTeamLineup(record.mine, { compact: true })}
+              </section>
+            </div>
+          </article>
+        `,
+      )
+      .join("");
+  }
+
+  function initializeMineLineup() {
+    renderMinePickerColumns();
+    state.myRecords = loadMineRecords();
+    refreshMinePickers();
+    renderMineRows();
+  }
+
   function initializeTeams() {
     if (!teamData) {
       elements.viewTabs
@@ -1328,6 +1566,7 @@
       renderMatchupView();
     }
     initializeCustomLineup();
+    initializeMineLineup();
     setView("roster", { scroll: false });
   }
 
@@ -1759,6 +1998,67 @@
     if (!button || !state.customResult) return;
     state.customOpponentLimit += 12;
     renderCustomLineupResult();
+  });
+
+  elements.mineLineupForm.addEventListener("input", (event) => {
+    const input = event.target.closest(".mine-pick-search");
+    if (!input) return;
+    const slot = input.closest(".mine-pick-slot");
+    refreshMinePickers({
+      side: slot.dataset.mineSide,
+      index: Number(slot.dataset.pickIndex),
+    });
+  });
+
+  elements.mineLineupForm.addEventListener("change", (event) => {
+    const select = event.target.closest(".mine-pick-slot select");
+    if (!select) return;
+    const slot = select.closest(".mine-pick-slot");
+    state.myFormPicks[slot.dataset.mineSide][
+      Number(slot.dataset.pickIndex)
+    ] = select.value || "";
+    refreshMinePickers();
+  });
+
+  elements.mineLineupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const opponentIds = state.myFormPicks.opponent.filter(Boolean);
+    const mineIds = state.myFormPicks.mine.filter(Boolean);
+    if (opponentIds.length !== 5 || mineIds.length !== 5) {
+      updateMineFormHint(
+        `还不能添加：对方 ${opponentIds.length} / 5，我方 ${mineIds.length} / 5`,
+      );
+      return;
+    }
+    const record = {
+      id: `row-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: new Date().toISOString(),
+      opponent: opponentIds.map(
+        (id) => characterById.get(id)?.name || id,
+      ),
+      mine: mineIds.map((id) => characterById.get(id)?.name || id),
+    };
+    state.myRecords.push(record);
+    saveMineRecords();
+    renderMineRows();
+    clearMineLineupForm(`已添加第 ${state.myRecords.length} 行`);
+  });
+
+  elements.clearMineFormButton.addEventListener("click", () => {
+    clearMineLineupForm();
+  });
+
+  elements.mineRows.addEventListener("click", (event) => {
+    const button = event.target.closest(
+      '[data-action="delete-mine-row"]',
+    );
+    if (!button) return;
+    const row = button.closest("[data-record-id]");
+    state.myRecords = state.myRecords.filter(
+      (record) => record.id !== row.dataset.recordId,
+    );
+    saveMineRecords();
+    renderMineRows();
   });
 
   elements.openMethodButton.addEventListener("click", () => {
