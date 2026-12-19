@@ -8,7 +8,7 @@
       content="截至 2026 年 12 月 18 日的阴阳师正式服式神图鉴，按 UR、SP、SSR、SR、R、N 分类，包含式神名称、稀有度与技能效果。"
     />
     <title>阴阳师正式服式神图鉴 · 2026.12.18</title>
-    <link rel="stylesheet" href="styles.css?v=20261218-13" />
+    <link rel="stylesheet" href="styles.css?v=20261218-14" />
   </head>
   <body id="top">
     <div class="page-wash" aria-hidden="true"></div>
@@ -64,15 +64,6 @@
         >
           <span>录</span>
           式神图鉴
-        </button>
-        <button
-          class="view-tab"
-          type="button"
-          data-view-tab="teams"
-          aria-selected="false"
-        >
-          <span>阵</span>
-          热门阵容
         </button>
         <button
           class="view-tab"
@@ -189,25 +180,6 @@
       </section>
 
       <section
-        class="team-view shell view-panel"
-        id="teamsView"
-        data-view-panel="teams"
-        aria-labelledby="teamsTitle"
-        hidden
-      >
-        <div class="section-heading">
-          <div>
-            <p class="kicker">当前环境</p>
-            <h2 id="teamsTitle">热门斗技阵容</h2>
-          </div>
-          <p class="section-heading__result" id="teamResultSummary"></p>
-        </div>
-
-        <div class="team-method" id="teamMethod"></div>
-        <div class="team-grid" id="popularTeamGrid"></div>
-      </section>
-
-      <section
         class="matchup-view shell view-panel"
         id="matchupsView"
         data-view-panel="matchups"
@@ -220,6 +192,22 @@
             <h2 id="matchupsTitle">看谁更能打</h2>
           </div>
           <p class="section-heading__result" id="matchupResultSummary"></p>
+        </div>
+
+        <section class="popular-teams-embed" aria-labelledby="popularTeamsTitle">
+          <div class="popular-teams-embed__head">
+            <div>
+              <p class="kicker">当前环境</p>
+              <h3 id="popularTeamsTitle">热门斗技阵容</h3>
+            </div>
+            <p id="teamResultSummary"></p>
+          </div>
+          <div class="team-method" id="teamMethod"></div>
+          <div class="team-grid" id="popularTeamGrid"></div>
+        </section>
+
+        <div class="matchup-subheading">
+          <span>选择热门阵容继续对抗</span>
         </div>
 
         <div class="matchup-picker">
@@ -321,6 +309,21 @@
         </div>
 
         <section class="custom-lineup" aria-label="自选五人阵容查询">
+          <div class="mine-quick-import custom-quick-import" id="customQuickImport">
+            <div class="mine-quick-import__text">
+              <strong>从热门阵容快捷导入</strong>
+              <small>选择一套热门五人阵容，自动带入并查询实际对手</small>
+            </div>
+            <select id="customQuickTeamSelect" aria-label="选择热门阵容"></select>
+            <button
+              class="mine-import-button"
+              id="importCustomTeamButton"
+              type="button"
+            >
+              导入并查询
+            </button>
+          </div>
+
           <div class="custom-lineup__builder">
             <div class="custom-picks" id="customPicks"></div>
             <div class="custom-lineup__actions">
@@ -513,10 +516,9 @@
       </div>
     </noscript>
 
-    <script src="data/counter-data.js?v=20261218-13"></script>
-    <script src="data/team-data.js?v=20261218-13"></script>
-    <script src="data/custom-lineup-data.js?v=20261218-13"></script>
-    <script src="data/roster-data.js?v=20261218-13"></script>
-    <script src="app.js?v=20261218-13"></script>
+    <script src="data/counter-data.js?v=20261218-14"></script>
+    <script src="data/team-data.js?v=20261218-14"></script>
+    <script src="data/roster-data.js?v=20261218-14"></script>
+    <script src="app.js?v=20261218-14"></script>
   </body>
 </html>

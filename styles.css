@@ -1334,6 +1334,51 @@ summary:focus-visible {
   font-size: 12px;
 }
 
+.popular-teams-embed {
+  margin-bottom: 30px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.popular-teams-embed__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 13px;
+}
+
+.popular-teams-embed__head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 600;
+}
+
+.popular-teams-embed__head > p {
+  margin: 0 0 3px;
+  color: var(--ink-faint);
+  font-size: 11px;
+}
+
+.matchup-subheading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.matchup-subheading::after {
+  height: 1px;
+  flex: 1;
+  content: "";
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
 .team-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3448,6 +3493,12 @@ summary:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     gap: 4px;
+  }
+
+  .popular-teams-embed__head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
   }
 
   .team-grid {

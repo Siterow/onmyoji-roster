@@ -7,7 +7,8 @@
   }
   const counterData = window.YYS_COUNTER_DATA || null;
   const teamData = window.YYS_TEAM_DATA || null;
-  const customLineupData = window.YYS_CUSTOM_LINEUP_DATA || null;
+  let customLineupData = window.YYS_CUSTOM_LINEUP_DATA || null;
+  let customLineupLoading = null;
 
   const RARITIES = ["UR", "SP", "SSR", "SR", "R", "N"];
   const RARITY_COLORS = {
@@ -40,10 +41,11 @@
   const MY_RECORDS_STORAGE_KEY = "yys-my-lineup-records-v1";
 
   const state = {
-    rarity: "ALL",
+    rarity: "SSR",
     query: "",
     sort: "latest",
     view: "roster",
+    readyViews: new Set(["roster", "method"]),
     matchupTarget: "T01",
     compareA: "T01",
     compareB: "T33",
@@ -112,6 +114,9 @@
     directMatchupResult: document.querySelector("#directMatchupResult"),
     customLineupCoverage: document.querySelector("#customLineupCoverage"),
     customPicks: document.querySelector("#customPicks"),
+    customQuickImport: document.querySelector("#customQuickImport"),
+    customQuickTeamSelect: document.querySelector("#customQuickTeamSelect"),
+    importCustomTeamButton: document.querySelector("#importCustomTeamButton"),
     customLineupHint: document.querySelector("#customLineupHint"),
     runCustomLineupButton: document.querySelector("#runCustomLineupButton"),
     clearCustomLineupButton: document.querySelector("#clearCustomLineupButton"),
@@ -607,18 +612,15 @@
     renderRoster();
   }
 
-  function setView(view, { scroll = true } = {}) {
+  async function setView(view, { scroll = true } = {}) {
     if (
-      !["roster", "teams", "matchups", "picks", "mine", "method"].includes(
+      !["roster", "matchups", "picks", "mine", "method"].includes(
         view,
       )
     ) {
       return;
     }
-    if (
-      (!teamData && ["teams", "matchups"].includes(view)) ||
-      (!customLineupData && view === "picks")
-    ) {
+    if (!teamData && view === "matchups") {
       view = "roster";
     }
     state.view = view;
@@ -633,14 +635,69 @@
     elements.viewPanels.forEach((panel) => {
       panel.hidden = panel.dataset.viewPanel !== view;
     });
-    if (view === "matchups") {
-      renderMatchupView();
-    }
     if (scroll) {
       elements.viewTabs.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
+    }
+    await ensureViewReady(view);
+  }
+
+  function loadCustomLineupData() {
+    if (customLineupData) return Promise.resolve(customLineupData);
+    if (customLineupLoading) return customLineupLoading;
+    customLineupLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "data/custom-lineup-data.js?v=20261218-14";
+      script.async = true;
+      script.onload = () => {
+        customLineupData = window.YYS_CUSTOM_LINEUP_DATA || null;
+        if (customLineupData) {
+          resolve(customLineupData);
+        } else {
+          reject(new Error("自选阵容数据文件为空"));
+        }
+      };
+      script.onerror = () => reject(new Error("自选阵容数据加载失败"));
+      document.head.append(script);
+    }).finally(() => {
+      customLineupLoading = null;
+    });
+    return customLineupLoading;
+  }
+
+  async function ensureViewReady(view) {
+    if (state.readyViews.has(view)) return;
+    if (view === "matchups" && teamData) {
+      populateTeamSelects();
+      renderPopularTeams();
+      renderMatchupView();
+      state.readyViews.add("matchups");
+      return;
+    }
+    if (view === "mine") {
+      initializeMineLineup();
+      state.readyViews.add("mine");
+      return;
+    }
+    if (view === "picks") {
+      elements.customLineupHint.textContent = "正在加载自选阵容数据…";
+      try {
+        await loadCustomLineupData();
+        if (!state.readyViews.has("picks")) {
+          initializeCustomLineup();
+          state.readyViews.add("picks");
+        }
+      } catch (error) {
+        elements.customLineupHint.textContent = error.message;
+        elements.customLineupResult.innerHTML = `
+          <div class="custom-result-empty">
+            <strong>自选阵容数据加载失败</strong>
+            <p>请刷新页面后重试。</p>
+          </div>
+        `;
+      }
     }
   }
 
@@ -972,13 +1029,17 @@
     return characterById.get(String(number).padStart(3, "0"));
   }
 
-  function getMatchingCharactersForQuery(query) {
+  function getMatchingCharactersForQuery(query, currentId = "") {
     const tokens = String(query || "")
       .toLocaleLowerCase("zh-CN")
       .split(/\s+/)
       .map((token) => normalizeSearchText(token))
       .filter(Boolean);
-    if (!tokens.length) return characters;
+    if (!tokens.length) {
+      return currentId && characterById.has(currentId)
+        ? [characterById.get(currentId)]
+        : [];
+    }
     return characters.filter((character) => {
       const haystack = normalizeSearchText(
         `${character.id} ${character.name} ${character.rarity}`,
@@ -1026,7 +1087,10 @@
         const index = Number(slot.dataset.pickIndex);
         const input = slot.querySelector(".custom-pick-search");
         const select = slot.querySelector("select");
-        const matches = getMatchingCharactersForQuery(input.value);
+        const matches = getMatchingCharactersForQuery(
+          input.value,
+          state.customPicks[index],
+        );
         const usedElsewhere = otherIds(index);
         let selected = state.customPicks[index];
         const exactMatch =
@@ -1071,7 +1135,11 @@
                 `,
               )
               .join("")
-          : '<option value="">没有匹配的式神</option>';
+          : `<option value="">${
+              input.value.trim()
+                ? "没有匹配的式神"
+                : "输入关键词搜索式神"
+            }</option>`;
         if (matches.length) {
           select.value = selected || "";
         }
@@ -1323,6 +1391,20 @@
     runCustomLineupQuery();
   }
 
+  function populateCustomQuickTeams() {
+    if (!teamData) {
+      elements.customQuickImport.hidden = true;
+      return;
+    }
+    elements.customQuickTeamSelect.innerHTML = teamData.popularTeams
+      .map(
+        (team) =>
+          `<option value="${escapeHtml(team.id)}">${escapeHtml(team.id)}｜${escapeHtml(team.order.join(" / "))}</option>`,
+      )
+      .join("");
+    elements.customQuickTeamSelect.value = teamData.popularTeams[0].id;
+  }
+
   function initializeCustomLineup() {
     if (!customLineupData) {
       elements.customPicks.closest(".custom-lineup").hidden = true;
@@ -1332,6 +1414,7 @@
       return;
     }
     renderCustomPickers();
+    populateCustomQuickTeams();
     elements.customLineupCoverage.textContent =
       `${customLineupData.meta.coverageStart} 至 ${customLineupData.meta.coverageEnd} · ` +
       `至少 ${customLineupData.meta.minTeamGames} 场`;
@@ -1390,7 +1473,7 @@
         const index = Number(slot.dataset.pickIndex);
         const input = slot.querySelector(".mine-pick-search");
         const select = slot.querySelector("select");
-        const matches = getMatchingCharactersForQuery(input.value);
+        const matches = getMatchingCharactersForQuery(input.value, picks[index]);
         const usedElsewhere = new Set(
           picks.filter(
             (characterId, pickIndex) =>
@@ -1440,7 +1523,11 @@
                 `,
               )
               .join("")
-          : '<option value="">没有匹配的式神</option>';
+          : `<option value="">${
+              input.value.trim()
+                ? "没有匹配的式神"
+                : "输入关键词搜索式神"
+            }</option>`;
         if (matches.length) {
           select.value = selected || "";
         }
@@ -1595,21 +1682,15 @@
     renderMineRows();
   }
 
-  function initializeTeams() {
+  function initializeNavigation() {
     if (!teamData) {
       elements.viewTabs
-        .querySelectorAll('[data-view-tab="teams"], [data-view-tab="matchups"]')
+        .querySelectorAll('[data-view-tab="matchups"]')
         .forEach((button) => {
           button.hidden = true;
         });
-    } else {
-      populateTeamSelects();
-      renderPopularTeams();
-      renderMatchupView();
     }
-    initializeCustomLineup();
-    initializeMineLineup();
-    setView("roster", { scroll: false });
+    void setView("roster", { scroll: false });
   }
 
   function formatCost(cost) {
@@ -1960,7 +2041,7 @@
     setView(button.dataset.viewTab);
   });
 
-  elements.popularTeamGrid.addEventListener("click", (event) => {
+  elements.popularTeamGrid.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
     if (button.dataset.action === "view-counters") {
@@ -1970,16 +2051,15 @@
       setView("matchups");
       return;
     }
-    if (
-      button.dataset.action === "use-as-my-lineup" &&
-      customLineupData
-    ) {
-      setView("picks");
-      fillCustomLineupFromTeam(teamById.get(button.dataset.teamId));
-      elements.customPicks.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+    if (button.dataset.action === "use-as-my-lineup") {
+      await setView("picks");
+      if (customLineupData) {
+        fillCustomLineupFromTeam(teamById.get(button.dataset.teamId));
+        elements.customPicks.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
     }
   });
 
@@ -2027,6 +2107,13 @@
 
   elements.runCustomLineupButton.addEventListener("click", () => {
     runCustomLineupQuery();
+  });
+
+  elements.importCustomTeamButton.addEventListener("click", () => {
+    if (!customLineupData) return;
+    fillCustomLineupFromTeam(
+      teamById.get(elements.customQuickTeamSelect.value),
+    );
   });
 
   elements.clearCustomLineupButton.addEventListener("click", () => {
@@ -2175,6 +2262,6 @@
   initializeSummary();
   renderRarityTabs();
   render();
-  initializeTeams();
+  initializeNavigation();
   openCharacterFromHash();
 })();
