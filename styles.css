@@ -2516,11 +2516,11 @@ summary:focus-visible {
 }
 
 .mine-lineup-column:first-child {
-  border-top: 3px solid var(--vermilion);
+  border-top: 3px solid #477966;
 }
 
 .mine-lineup-column:last-child {
-  border-top: 3px solid #477966;
+  border-top: 3px solid var(--vermilion);
 }
 
 .mine-lineup-column legend {
@@ -2717,11 +2717,11 @@ summary:focus-visible {
 
 .mine-record-columns > section {
   min-width: 0;
-  border-top: 2px solid var(--vermilion);
+  border-top: 2px solid #477966;
 }
 
 .mine-record-columns > section:last-child {
-  border-top-color: #477966;
+  border-top-color: var(--vermilion);
 }
 
 .mine-record-columns h4 {

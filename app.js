@@ -631,7 +631,7 @@
     if (customLineupLoading) return customLineupLoading;
     customLineupLoading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "data/custom-lineup-data.js?v=20261218-15";
+      script.src = "data/custom-lineup-data.js?v=20261218-16";
       script.async = true;
       script.onload = () => {
         customLineupData = window.YYS_CUSTOM_LINEUP_DATA || null;
@@ -1299,7 +1299,7 @@
     elements.mineFormHint.textContent =
       opponentCount === 5 && mineCount === 5
         ? "左右两列均已选满，可以添加一行"
-        : `对方 ${opponentCount} / 5，我方 ${mineCount} / 5`;
+        : `我方 ${mineCount} / 5，对方 ${opponentCount} / 5`;
   }
 
   function refreshMinePickers(autoTarget = null) {
@@ -1501,12 +1501,12 @@
             </header>
             <div class="mine-record-columns">
               <section>
-                <h4>对方阵容</h4>
-                ${renderTeamLineup(record.opponent, { compact: true })}
-              </section>
-              <section>
                 <h4>我的阵容</h4>
                 ${renderTeamLineup(record.mine, { compact: true })}
+              </section>
+              <section>
+                <h4>对方阵容</h4>
+                ${renderTeamLineup(record.opponent, { compact: true })}
               </section>
             </div>
           </article>
@@ -1964,7 +1964,7 @@
     const mineIds = state.myFormPicks.mine.filter(Boolean);
     if (opponentIds.length !== 5 || mineIds.length !== 5) {
       updateMineFormHint(
-        `还不能添加：对方 ${opponentIds.length} / 5，我方 ${mineIds.length} / 5`,
+        `还不能添加：我方 ${mineIds.length} / 5，对方 ${opponentIds.length} / 5`,
       );
       return;
     }
