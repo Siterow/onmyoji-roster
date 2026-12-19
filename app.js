@@ -41,14 +41,12 @@
   const MY_RECORDS_STORAGE_KEY = "yys-my-lineup-records-v1";
 
   const state = {
-    rarity: "SSR",
+    rarity: "SP",
     query: "",
     sort: "latest",
     view: "roster",
     readyViews: new Set(["roster", "method"]),
     matchupTarget: "T01",
-    compareA: "T01",
-    compareB: "T33",
     customPicks: ["", "", "", "", ""],
     customOpponentLimit: 12,
     customResult: null,
@@ -95,9 +93,6 @@
     matchupSourceLink: document.querySelector("#matchupSourceLink"),
     viewTabs: document.querySelector("#viewTabs"),
     viewPanels: [...document.querySelectorAll("[data-view-panel]")],
-    teamResultSummary: document.querySelector("#teamResultSummary"),
-    teamMethod: document.querySelector("#teamMethod"),
-    popularTeamGrid: document.querySelector("#popularTeamGrid"),
     matchupResultSummary: document.querySelector("#matchupResultSummary"),
     matchupTeamSearch: document.querySelector("#matchupTeamSearch"),
     matchupSearchCount: document.querySelector("#matchupSearchCount"),
@@ -107,11 +102,6 @@
     counterTeamGrid: document.querySelector("#counterTeamGrid"),
     beatenTeamCount: document.querySelector("#beatenTeamCount"),
     beatenTeamGrid: document.querySelector("#beatenTeamGrid"),
-    compareTeamASearch: document.querySelector("#compareTeamASearch"),
-    compareTeamASelect: document.querySelector("#compareTeamASelect"),
-    compareTeamBSearch: document.querySelector("#compareTeamBSearch"),
-    compareTeamBSelect: document.querySelector("#compareTeamBSelect"),
-    directMatchupResult: document.querySelector("#directMatchupResult"),
     customLineupCoverage: document.querySelector("#customLineupCoverage"),
     customPicks: document.querySelector("#customPicks"),
     customQuickImport: document.querySelector("#customQuickImport"),
@@ -143,18 +133,6 @@
       select: elements.matchupTargetSelect,
       input: elements.matchupTeamSearch,
       count: elements.matchupSearchCount,
-    },
-    {
-      key: "compareA",
-      select: elements.compareTeamASelect,
-      input: elements.compareTeamASearch,
-      count: null,
-    },
-    {
-      key: "compareB",
-      select: elements.compareTeamBSelect,
-      input: elements.compareTeamBSearch,
-      count: null,
     },
   ];
 
@@ -390,6 +368,10 @@
 
   function formatGames(games) {
     return new Intl.NumberFormat("zh-CN").format(games);
+  }
+
+  function getWinRateTone(rate) {
+    return Number(rate) >= 60 ? "rate-high" : "rate-low";
   }
 
   function renderCounterChip(item, subjectName, direction) {
@@ -649,7 +631,7 @@
     if (customLineupLoading) return customLineupLoading;
     customLineupLoading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "data/custom-lineup-data.js?v=20261218-14";
+      script.src = "data/custom-lineup-data.js?v=20261218-15";
       script.async = true;
       script.onload = () => {
         customLineupData = window.YYS_CUSTOM_LINEUP_DATA || null;
@@ -671,7 +653,6 @@
     if (state.readyViews.has(view)) return;
     if (view === "matchups" && teamData) {
       populateTeamSelects();
-      renderPopularTeams();
       renderMatchupView();
       state.readyViews.add("matchups");
       return;
@@ -730,63 +711,6 @@
     `;
   }
 
-  function renderPopularTeams() {
-    if (!teamData) return;
-    const { meta, popularTeams } = teamData;
-    elements.teamMethod.innerHTML = `
-      <strong>统计口径</strong>
-      <p>
-        按完整五人阵容的出场场次排序，展示前 ${meta.popularTeamCount} 套。
-        每套阵容按最常见的翻牌顺序排列；统计范围为 ${escapeHtml(meta.scoreLabel)}、
-        ${escapeHtml(meta.coverageStart)} 至 ${escapeHtml(meta.coverageEnd)} 的公开战报快照。
-      </p>
-    `;
-    elements.teamResultSummary.textContent =
-      `出场前 ${meta.popularTeamCount} 套 · ${meta.coverageStart.slice(5)}—${meta.coverageEnd.slice(5)}`;
-    elements.popularTeamGrid.innerHTML = popularTeams
-      .map(
-        (team, index) => `
-          <article class="popular-team-card" data-team-id="${escapeHtml(team.id)}">
-            <header class="popular-team-card__head">
-              <span class="team-rank">#${String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <strong>${escapeHtml(team.id)}</strong>
-                <small>常见翻牌顺序</small>
-              </div>
-              <span class="team-counter-count">可被 ${team.counters.length} 套反制</span>
-            </header>
-            ${renderTeamLineup(team.order)}
-            <div class="team-metrics">
-              <span><small>外战胜率</small><strong>${Number(team.winRate).toFixed(1)}%</strong></span>
-              <span><small>出场场次</small><strong>${escapeHtml(formatGames(team.games))}</strong></span>
-              <span><small>选用占比</small><strong>${Number(team.pickRate).toFixed(2)}%</strong></span>
-            </div>
-            <div class="team-actions">
-              <button
-                class="team-action"
-                type="button"
-                data-action="view-counters"
-                data-team-id="${escapeHtml(team.id)}"
-              >
-                查看能反制它的阵容
-                <span aria-hidden="true">→</span>
-              </button>
-              <button
-                class="team-action team-action--secondary"
-                type="button"
-                data-action="use-as-my-lineup"
-                data-team-id="${escapeHtml(team.id)}"
-              >
-                用这套查实际对手
-                <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </article>
-        `,
-      )
-      .join("");
-  }
-
   function getMatchingTeams(query) {
     if (!teamData) return [];
     const tokens = String(query || "")
@@ -825,15 +749,7 @@
       matches.length &&
       !matches.some((team) => team.id === selectedId)
     ) {
-      const otherKey =
-        config.key === "compareA"
-          ? "compareB"
-          : config.key === "compareB"
-            ? "compareA"
-            : "";
-      const nextTeam =
-        matches.find((team) => team.id !== state[otherKey]) || matches[0];
-      selectedId = nextTeam.id;
+      selectedId = matches[0].id;
       state[config.key] = selectedId;
       changed = true;
     }
@@ -856,8 +772,6 @@
     if (!render || !matches.length) return;
     if (config.key === "matchupTarget") {
       renderMatchupView();
-    } else if (changed || matches.length) {
-      renderDirectMatchup();
     }
   }
 
@@ -866,13 +780,6 @@
     state.matchupTarget = teamById.has(state.matchupTarget)
       ? state.matchupTarget
       : teamData.popularTeams[0].id;
-    state.compareA = teamById.has(state.compareA)
-      ? state.compareA
-      : teamData.popularTeams[0].id;
-    state.compareB =
-      teamById.has(state.compareB) && state.compareB !== state.compareA
-        ? state.compareB
-        : teamData.popularTeams.find((team) => team.id !== state.compareA).id;
     teamSelectConfigs.forEach((config) =>
       filterTeamSelect(config, { render: false }),
     );
@@ -929,71 +836,6 @@
     `;
   }
 
-  function renderDirectMatchup() {
-    if (!teamData) return;
-    const left = teamById.get(state.compareA);
-    const right = teamById.get(state.compareB);
-    if (!left || !right) return;
-    if (left.id === right.id) {
-      elements.directMatchupResult.innerHTML = `
-        <div class="direct-result direct-result--empty">
-          <strong>请选择两套不同的阵容</strong>
-        </div>
-      `;
-      return;
-    }
-
-    const record =
-      teamData.topTeamMatchups[`${left.id}::${right.id}`];
-    if (!record) {
-      elements.directMatchupResult.innerHTML = `
-        <div class="direct-result direct-result--empty">
-          <strong>当前快照内暂无直接交手记录</strong>
-          <p>两套阵容通常都有更常见的对手，样本可能不足以形成直接对位。</p>
-        </div>
-      `;
-      return;
-    }
-
-    const leftRate = Number(record.rate);
-    const rightRate = Math.max(0, Math.min(100, 100 - leftRate));
-    const difference = Math.abs(leftRate - rightRate);
-    const verdict =
-      difference < 5
-        ? "样本表现接近五五开"
-        : leftRate > rightRate
-          ? `${left.id} 在这场对位中占优`
-          : `${right.id} 在这场对位中占优`;
-    const sampleNote =
-      record.games < teamData.meta.minDirectGames
-        ? `仅 ${record.games} 场，样本偏少`
-        : `共 ${formatGames(record.games)} 场直接交手`;
-
-    elements.directMatchupResult.innerHTML = `
-      <article class="direct-result">
-        <div class="direct-result__side" data-rarity="${escapeHtml(characterByName.get(left.order[0])?.rarity || "")}">
-          <span>${escapeHtml(left.id)}</span>
-          <strong>${leftRate.toFixed(1)}%</strong>
-          <small>${escapeHtml(left.order.join(" / "))}</small>
-        </div>
-        <div class="direct-result__center">
-          <span class="versus-mini">VS</span>
-          <strong>${escapeHtml(verdict)}</strong>
-          <small>${escapeHtml(sampleNote)}</small>
-        </div>
-        <div class="direct-result__side direct-result__side--right" data-rarity="${escapeHtml(characterByName.get(right.order[0])?.rarity || "")}">
-          <span>${escapeHtml(right.id)}</span>
-          <strong>${rightRate.toFixed(1)}%</strong>
-          <small>${escapeHtml(right.order.join(" / "))}</small>
-        </div>
-        <div class="rate-split" aria-hidden="true">
-          <i style="width: ${leftRate}%"></i>
-          <i style="width: ${rightRate}%"></i>
-        </div>
-      </article>
-    `;
-  }
-
   function renderMatchupView() {
     if (!teamData) return;
     const target =
@@ -1022,7 +864,6 @@
           <strong>暂无达到门槛的优势对局</strong>
         </div>
       `;
-    renderDirectMatchup();
   }
 
   function getCharacterByNumber(number) {
@@ -1185,7 +1026,7 @@
         <header>
           <span class="opponent-order">#${index + 1}</span>
           <span>交手 ${escapeHtml(formatGames(opponent.games))} 场</span>
-          <strong>我方胜率 ${Number(winRate).toFixed(1)}%</strong>
+          <strong class="${getWinRateTone(winRate)}">我方胜率 ${Number(winRate).toFixed(1)}%</strong>
         </header>
         ${renderTeamLineup(orderNames, { compact: true })}
         <div class="custom-opponent-record">
@@ -1214,7 +1055,7 @@
         </div>
         <div class="custom-result-kpis">
           <span><small>实际对局</small><strong>${escapeHtml(formatGames(summary.games))}</strong></span>
-          <span><small>我方胜率</small><strong>${Number(summary.winRate).toFixed(1)}%</strong></span>
+          <span><small>我方胜率</small><strong class="${getWinRateTone(summary.winRate)}">${Number(summary.winRate).toFixed(1)}%</strong></span>
           <span><small>胜 / 负</small><strong>${escapeHtml(formatGames(summary.wins))} / ${escapeHtml(formatGames(summary.losses))}</strong></span>
           <span><small>不同对手阵容</small><strong>${escapeHtml(formatGames(opponents.length))}</strong></span>
         </div>
@@ -1277,7 +1118,7 @@
                     </span>
                     <span>
                       <strong>${escapeHtml(formatGames(item.games))} 场</strong>
-                      <small>我方 ${Number(item.winRate).toFixed(1)}%</small>
+                      <small class="${getWinRateTone(item.winRate)}">我方 ${Number(item.winRate).toFixed(1)}%</small>
                     </span>
                   </button>
                 `;
@@ -2041,28 +1882,6 @@
     setView(button.dataset.viewTab);
   });
 
-  elements.popularTeamGrid.addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-action]");
-    if (!button) return;
-    if (button.dataset.action === "view-counters") {
-      state.matchupTarget = button.dataset.teamId;
-      elements.matchupTeamSearch.value = "";
-      filterTeamSelect(teamSelectConfigs[0], { render: false });
-      setView("matchups");
-      return;
-    }
-    if (button.dataset.action === "use-as-my-lineup") {
-      await setView("picks");
-      if (customLineupData) {
-        fillCustomLineupFromTeam(teamById.get(button.dataset.teamId));
-        elements.customPicks.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-      }
-    }
-  });
-
   teamSelectConfigs.forEach((config) => {
     config.input.addEventListener("input", () => {
       filterTeamSelect(config);
@@ -2072,16 +1891,6 @@
   elements.matchupTargetSelect.addEventListener("change", (event) => {
     state.matchupTarget = event.currentTarget.value;
     renderMatchupView();
-  });
-
-  elements.compareTeamASelect.addEventListener("change", (event) => {
-    state.compareA = event.currentTarget.value;
-    renderDirectMatchup();
-  });
-
-  elements.compareTeamBSelect.addEventListener("change", (event) => {
-    state.compareB = event.currentTarget.value;
-    renderDirectMatchup();
   });
 
   elements.customPicks.addEventListener("input", (event) => {
