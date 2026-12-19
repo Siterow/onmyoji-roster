@@ -89,7 +89,6 @@
     rosterGroups: document.querySelector("#rosterGroups"),
     emptyState: document.querySelector("#emptyState"),
     resetFiltersButton: document.querySelector("#resetFiltersButton"),
-    openMethodButton: document.querySelector("#openMethodButton"),
     matchupSummary: document.querySelector("#matchupSummary"),
     matchupSourceLink: document.querySelector("#matchupSourceLink"),
     viewTabs: document.querySelector("#viewTabs"),
@@ -118,6 +117,10 @@
     clearCustomLineupButton: document.querySelector("#clearCustomLineupButton"),
     customLineupResult: document.querySelector("#customLineupResult"),
     mineLineupForm: document.querySelector("#mineLineupForm"),
+    mineQuickImport: document.querySelector("#mineQuickImport"),
+    mineQuickTeamSelect: document.querySelector("#mineQuickTeamSelect"),
+    importMineOpponentButton: document.querySelector("#importMineOpponentButton"),
+    importMineOwnButton: document.querySelector("#importMineOwnButton"),
     mineOpponentPicks: document.querySelector("#mineOpponentPicks"),
     mineMinePicks: document.querySelector("#mineMinePicks"),
     clearMineFormButton: document.querySelector("#clearMineFormButton"),
@@ -605,7 +608,11 @@
   }
 
   function setView(view, { scroll = true } = {}) {
-    if (!["roster", "teams", "matchups", "picks", "mine"].includes(view)) {
+    if (
+      !["roster", "teams", "matchups", "picks", "mine", "method"].includes(
+        view,
+      )
+    ) {
       return;
     }
     if (
@@ -1460,6 +1467,40 @@
     updateMineFormHint(message);
   }
 
+  function populateMineQuickTeams() {
+    if (!teamData) {
+      elements.mineQuickImport.hidden = true;
+      return;
+    }
+    elements.mineQuickTeamSelect.innerHTML = teamData.popularTeams
+      .map(
+        (team) =>
+          `<option value="${escapeHtml(team.id)}">${escapeHtml(team.id)}｜${escapeHtml(team.order.join(" / "))}</option>`,
+      )
+      .join("");
+    elements.mineQuickTeamSelect.value = teamData.popularTeams[0].id;
+  }
+
+  function importMineQuickTeam(side) {
+    if (!teamData) return;
+    const team = teamById.get(elements.mineQuickTeamSelect.value);
+    if (!team) return;
+    state.myFormPicks[side] = team.order.map(
+      (name) => characterByName.get(name)?.id || "",
+    );
+    const container =
+      side === "opponent"
+        ? elements.mineOpponentPicks
+        : elements.mineMinePicks;
+    container.querySelectorAll(".mine-pick-search").forEach((input) => {
+      input.value = "";
+    });
+    refreshMinePickers();
+    updateMineFormHint(
+      `已将 ${team.id} 导入${side === "opponent" ? "对方阵容" : "我的阵容"}`,
+    );
+  }
+
   function loadMineRecords() {
     try {
       const raw = JSON.parse(
@@ -1548,6 +1589,7 @@
 
   function initializeMineLineup() {
     renderMinePickerColumns();
+    populateMineQuickTeams();
     state.myRecords = loadMineRecords();
     refreshMinePickers();
     renderMineRows();
@@ -2048,6 +2090,14 @@
     clearMineLineupForm();
   });
 
+  elements.importMineOpponentButton.addEventListener("click", () => {
+    importMineQuickTeam("opponent");
+  });
+
+  elements.importMineOwnButton.addEventListener("click", () => {
+    importMineQuickTeam("mine");
+  });
+
   elements.mineRows.addEventListener("click", (event) => {
     const button = event.target.closest(
       '[data-action="delete-mine-row"]',
@@ -2059,14 +2109,6 @@
     );
     saveMineRecords();
     renderMineRows();
-  });
-
-  elements.openMethodButton.addEventListener("click", () => {
-    elements.methodDetails.open = true;
-    document.querySelector("#method").scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
   });
 
   elements.rosterGroups.addEventListener("click", (event) => {

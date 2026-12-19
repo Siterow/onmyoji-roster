@@ -8,7 +8,7 @@
       content="截至 2026 年 12 月 18 日的阴阳师正式服式神图鉴，按 UR、SP、SSR、SR、R、N 分类，包含式神名称、稀有度与技能效果。"
     />
     <title>阴阳师正式服式神图鉴 · 2026.12.18</title>
-    <link rel="stylesheet" href="styles.css?v=20261218-12" />
+    <link rel="stylesheet" href="styles.css?v=20261218-13" />
   </head>
   <body id="top">
     <div class="page-wash" aria-hidden="true"></div>
@@ -26,10 +26,7 @@
           <time id="heroCutoff">2026.12.18</time>
         </div>
 
-        <h1>
-          <span>阴阳师</span>
-          正式服式神图鉴
-        </h1>
+        <h1>正式服式神图鉴</h1>
 
         <p class="hero__lead">
           一页收录当前正式服可玩式神，按稀有度编排。每张签卡可展开查看完整技能说明、升级效果与机制释义。
@@ -54,47 +51,10 @@
           </div>
         </div>
 
-        <div class="hero__actions">
-          <a class="button button--primary" href="#viewTabs">
-            开始翻阅
-            <span aria-hidden="true">↓</span>
-          </a>
-          <button class="button button--ghost" id="openMethodButton" type="button">
-            查看数据口径与来源
-          </button>
-        </div>
       </div>
     </header>
 
     <main>
-      <section class="method-panel shell" id="method" aria-labelledby="methodTitle">
-        <div class="method-panel__intro">
-          <p class="kicker">统计口径</p>
-          <h2 id="methodTitle">只统计正式服已经实装的式神</h2>
-          <p id="methodSummary"></p>
-        </div>
-
-        <div class="rarity-summary" id="raritySummary" aria-label="各稀有度数量"></div>
-
-        <details class="method-details" id="methodDetails">
-          <summary>
-            <span>排除项、口径说明与数据来源</span>
-            <span class="summary-mark" aria-hidden="true">＋</span>
-          </summary>
-          <div class="method-details__body">
-            <div>
-              <h3>未计入本次名单</h3>
-              <ul class="excluded-list" id="excludedList"></ul>
-            </div>
-            <div>
-              <h3>口径说明</h3>
-              <ul class="notes-list" id="notesList"></ul>
-              <div class="source-links" id="sourceLinks"></div>
-            </div>
-          </div>
-        </details>
-      </section>
-
       <nav class="view-tabs shell" id="viewTabs" aria-label="内容页签">
         <button
           class="view-tab"
@@ -140,6 +100,15 @@
         >
           <span>我</span>
           我的阵容
+        </button>
+        <button
+          class="view-tab"
+          type="button"
+          data-view-tab="method"
+          aria-selected="false"
+        >
+          <span>注</span>
+          数据口径与来源
         </button>
       </nav>
 
@@ -397,6 +366,28 @@
         </div>
 
         <form class="mine-form" id="mineLineupForm">
+          <div class="mine-quick-import" id="mineQuickImport">
+            <div class="mine-quick-import__text">
+              <strong>从热门阵容快捷导入</strong>
+              <small>选择一套当前热门五人阵容，再导入到任意一列</small>
+            </div>
+            <select id="mineQuickTeamSelect" aria-label="选择热门阵容"></select>
+            <button
+              class="mine-import-button"
+              id="importMineOpponentButton"
+              type="button"
+            >
+              导入对方阵容
+            </button>
+            <button
+              class="mine-import-button"
+              id="importMineOwnButton"
+              type="button"
+            >
+              导入我的阵容
+            </button>
+          </div>
+
           <div class="mine-form__columns">
             <fieldset class="mine-lineup-column">
               <legend>
@@ -448,6 +439,40 @@
         </section>
       </section>
 
+      <section
+        class="method-panel shell view-panel"
+        id="method"
+        data-view-panel="method"
+        aria-labelledby="methodTitle"
+        hidden
+      >
+        <div class="method-panel__intro">
+          <p class="kicker">统计口径</p>
+          <h2 id="methodTitle">只统计正式服已经实装的式神</h2>
+          <p id="methodSummary"></p>
+        </div>
+
+        <div class="rarity-summary" id="raritySummary" aria-label="各稀有度数量"></div>
+
+        <details class="method-details" id="methodDetails">
+          <summary>
+            <span>排除项、口径说明与数据来源</span>
+            <span class="summary-mark" aria-hidden="true">＋</span>
+          </summary>
+          <div class="method-details__body">
+            <div>
+              <h3>未计入本次名单</h3>
+              <ul class="excluded-list" id="excludedList"></ul>
+            </div>
+            <div>
+              <h3>口径说明</h3>
+              <ul class="notes-list" id="notesList"></ul>
+              <div class="source-links" id="sourceLinks"></div>
+            </div>
+          </div>
+        </details>
+      </section>
+
       <section class="disclaimer shell" aria-label="使用说明">
         <div class="disclaimer__mark" aria-hidden="true">注</div>
         <div>
@@ -488,10 +513,10 @@
       </div>
     </noscript>
 
-    <script src="data/counter-data.js?v=20261218-12"></script>
-    <script src="data/team-data.js?v=20261218-12"></script>
-    <script src="data/custom-lineup-data.js?v=20261218-12"></script>
-    <script src="data/roster-data.js?v=20261218-12"></script>
-    <script src="app.js?v=20261218-12"></script>
+    <script src="data/counter-data.js?v=20261218-13"></script>
+    <script src="data/team-data.js?v=20261218-13"></script>
+    <script src="data/custom-lineup-data.js?v=20261218-13"></script>
+    <script src="data/roster-data.js?v=20261218-13"></script>
+    <script src="app.js?v=20261218-13"></script>
   </body>
 </html>
